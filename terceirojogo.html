@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Adivinhe o Número</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .form {
+            margin-top: 20px;
+        }
+
+        .campoPalpite {
+            padding: 8px;
+            font-size: 16px;
+        }
+
+        .enviarPalpite {
+            padding: 8px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .resultado {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Adivinhe o Número</h1>
+    <p>Nós selecionamos um número aleatório entre 1 e 100. Veja se consegue adivinhar em 10 tentativas ou menos. Nós vamos te dizer se o seu palpite está muito alto ou muito baixo.</p>
+
+    <div class="form">
+        <label for="campoPalpite">Digite seu palpite:</label>
+        <input type="number" id="campoPalpite" class="campoPalpite">
+        <input type="submit" value="Enviar palpite" class="enviarPalpite">
+    </div>
+
+    <div class="resultado">
+        <p class="palpites"></p>
+        <p class="ultimoResultado"></p>
+        <p class="baixoOuAlto"></p>
+    </div>
+
+    <script>
+        let numeroAleatorio = Math.floor(Math.random() * 100) + 1;
+
+        let palpites = document.querySelector('.palpites');
+        let ultimoResultado = document.querySelector('.ultimoResultado');
+        let baixoOuAlto = document.querySelector('.baixoOuAlto');
+
+        let campoPalpite = document.querySelector('.campoPalpite');
+        let enviarPalpite = document.querySelector('.enviarPalpite');
+
+        let contagemPalpites = 1;
+        let botaoReiniciar;
+
+        function verificarPalpite() {
+            let palpiteUsuario = Number(campoPalpite.value);
+
+            if (contagemPalpites === 1) {
+                palpites.textContent = 'Palpites anteriores: ';
+            }
+            palpites.textContent += palpiteUsuario + ' ';
+
+            if (palpiteUsuario === numeroAleatorio) {
+                ultimoResultado.textContent = 'Parabéns! Você acertou!';
+                ultimoResultado.style.backgroundColor = 'green';
+                baixoOuAlto.textContent = '';
+                definirFimDeJogo();
+            } else if (contagemPalpites === 10) {
+                ultimoResultado.textContent = 'Fim de jogo! O número era ' + numeroAleatorio;
+                baixoOuAlto.textContent = '';
+                definirFimDeJogo();
+            } else {
+                ultimoResultado.textContent = 'Errado!';
+                ultimoResultado.style.backgroundColor = 'red';
+                if (palpiteUsuario < numeroAleatorio) {
+                    baixoOuAlto.textContent = 'Seu palpite está muito baixo!';
+                } else if (palpiteUsuario > numeroAleatorio) {
+                    baixoOuAlto.textContent = 'Seu palpite está muito alto!';
+                }
+            }
+
+            contagemPalpites++;
+            campoPalpite.value = '';
+            campoPalpite.focus();
+        }
+
+        enviarPalpite.addEventListener('click', verificarPalpite);
+
+        function definirFimDeJogo() {
+            campoPalpite.disabled = true;
+            enviarPalpite.disabled = true;
+            botaoReiniciar = document.createElement('button');
+            botaoReiniciar.textContent = 'Iniciar novo jogo';
+            document.body.appendChild(botaoReiniciar);
+            botaoReiniciar.addEventListener('click', reiniciarJogo);
+        }
+
+        function reiniciarJogo() {
+            contagemPalpites = 1;
+            let paragrafosResultado = document.querySelectorAll('.resultado p');
+            for (let i = 0; i < paragrafosResultado.length; i++) {
+                paragrafosResultado[i].textContent = '';
+            }
+
+            botaoReiniciar.parentNode.removeChild(botaoReiniciar);
+            campoPalpite.disabled = false;
+            enviarPalpite.disabled = false;
+            campoPalpite.value = '';
+            campoPalpite.focus();
+
+            ultimoResultado.style.backgroundColor = 'white';
+            numeroAleatorio = Math.floor(Math.random() * 100) + 1;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da Forca</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            text-align: center;
+        }
+
+        .word-display {
+            font-size: 2.5em;
+            letter-spacing: 10px;
+            margin-bottom: 30px;
+            min-height: 1.5em; /* Garante espaço para a palavra */
+            color: #fff;
+        }
+
+        .guesses {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .key {
+            padding: 10px 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            background-color: #34495e;
+            color: white;
+            border: 2px solid #555;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .key:hover {
+            background-color: #555;
+        }
+
+        .key:disabled {
+            background-color: #2c3e50;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .message {
+            margin-top: 30px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .win { color: #2ecc71; }
+        .lose { color: #e74c3c; }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Jogo da Forca</h1>
+        <p class="guesses">Tentativas restantes: <span id="guessesLeft">6</span></p>
+        <div class="word-display" id="wordDisplay"></div>
+        <div class="keyboard" id="keyboard"></div>
+        <p class="message" id="message"></p>
+        <button class="restart-button" id="restartButton">Reiniciar Jogo</button>
+    </div>
+
+    <script>
+        const words = ['JAVASCRIPT', 'HTML', 'CSS', 'PYTHON', 'PROGRAMACAO', 'DESENVOLVEDOR', 'COMPUTADOR'];
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+        const wordDisplay = document.getElementById('wordDisplay');
+        const guessesLeftDisplay = document.getElementById('guessesLeft');
+        const keyboard = document.getElementById('keyboard');
+        const messageDisplay = document.getElementById('message');
+        const restartButton = document.getElementById('restartButton');
+
+        let secretWord = '';
+        let guessedLetters = [];
+        let wrongGuesses = 0;
+        const maxWrongGuesses = 6;
+
+        function initializeGame() {
+            secretWord = words[Math.floor(Math.random() * words.length)];
+            guessedLetters = Array(secretWord.length).fill('_');
+            wrongGuesses = 0;
+            guessesLeftDisplay.textContent = maxWrongGuesses;
+            messageDisplay.textContent = '';
+            
+            updateDisplay();
+            createKeyboard();
+        }
+
+        function updateDisplay() {
+            wordDisplay.textContent = guessedLetters.join(' ');
+        }
+
+        function createKeyboard() {
+            keyboard.innerHTML = '';
+            for (let i = 0; i < alphabet.length; i++) {
+                const letter = alphabet[i];
+                const keyButton = document.createElement('button');
+                keyButton.classList.add('key');
+                keyButton.textContent = letter;
+                keyButton.addEventListener('click', () => handleGuess(letter));
+                keyboard.appendChild(keyButton);
+            }
+        }
+
+        function handleGuess(letter) {
+            if (secretWord.includes(letter)) {
+                // Letra correta
+                for (let i = 0; i < secretWord.length; i++) {
+                    if (secretWord[i] === letter) {
+                        guessedLetters[i] = letter;
+                    }
+                }
+            } else {
+                // Letra incorreta
+                wrongGuesses++;
+                guessesLeftDisplay.textContent = maxWrongGuesses - wrongGuesses;
+            }
+
+            // Desabilita a tecla
+            document.querySelectorAll('.key').forEach(key => {
+                if (key.textContent === letter) {
+                    key.disabled = true;
+                }
+            });
+
+            updateDisplay();
+            checkGameState();
+        }
+
+        function checkGameState() {
+            if (!guessedLetters.includes('_')) {
+                endGame(true); // Venceu
+            } else if (wrongGuesses >= maxWrongGuesses) {
+                endGame(false); // Perdeu
+            }
+        }
+
+        function endGame(isWinner) {
+            // Desabilita o teclado
+            document.querySelectorAll('.key').forEach(key => key.disabled = true);
+            
+            if (isWinner) {
+                messageDisplay.textContent = 'Parabéns, você venceu!';
+                messageDisplay.classList.add('win');
+            } else {
+                messageDisplay.textContent = `Você perdeu! A palavra era: ${secretWord}`;
+                messageDisplay.classList.add('lose');
+            }
+            restartButton.style.display = 'block';
+        }
+
+        restartButton.addEventListener('click', () => {
+            messageDisplay.classList.remove('win', 'lose');
+            restartButton.style.display = 'none';
+            initializeGame();
+        });
+
+        // Inicia o jogo quando a página carrega
+        document.addEventListener('DOMContentLoaded', () => {
+            restartButton.style.display = 'none'; // Esconde o botão no início
+            initializeGame();
+        });
+    </script>
+</body>
+</html>

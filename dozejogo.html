@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Torre de Hanói</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #34495e;
+            color: #ecf0f1;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+
+        .game-info {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+        
+        #message {
+            min-height: 1.5em; /* Garante espaço para a mensagem */
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .towers-container {
+            display: flex;
+            justify-content: space-around;
+            width: 80%;
+            max-width: 900px;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .tower {
+            width: 30%;
+            height: 100%;
+            display: flex;
+            flex-direction: column-reverse; /* Discos são adicionados da base para o topo */
+            align-items: center;
+            border-bottom: 5px solid #bdc3c7;
+            position: relative;
+        }
+
+        .tower:before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            width: 10px;
+            height: 100%;
+            background-color: #bdc3c7;
+        }
+
+        .disc {
+            height: 25px;
+            border-radius: 10px;
+            background-color: #3498db;
+            margin-bottom: 5px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        
+        .disc.selected {
+            transform: translateY(-50px);
+            border: 2px solid #e74c3c;
+        }
+
+        .disc-1 { width: 50px; }
+        .disc-2 { width: 70px; }
+        .disc-3 { width: 90px; }
+        .disc-4 { width: 110px; }
+        .disc-5 { width: 130px; }
+
+        .restart-button {
+            margin-top: 30px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <h1>Torre de Hanói</h1>
+    <div class="game-info">
+        Movimentos: <span id="movesCount">0</span>
+    </div>
+    <div id="message"></div>
+
+    <div class="towers-container">
+        <div class="tower" id="tower1"></div>
+        <div class="tower" id="tower2"></div>
+        <div class="tower" id="tower3"></div>
+    </div>
+    
+    <button class="restart-button" id="restartButton">Reiniciar Jogo</button>
+
+    <script>
+        const tower1 = document.getElementById('tower1');
+        const tower2 = document.getElementById('tower2');
+        const tower3 = document.getElementById('tower3');
+        const movesCountDisplay = document.getElementById('movesCount');
+        const messageDisplay = document.getElementById('message');
+        const restartButton = document.getElementById('restartButton');
+
+        const towers = [tower1, tower2, tower3];
+        const numDiscs = 4;
+        let selectedDisc = null;
+        let movesCount = 0;
+
+        function initializeGame() {
+            movesCount = 0;
+            movesCountDisplay.textContent = movesCount;
+            messageDisplay.textContent = '';
+            towers.forEach(tower => tower.innerHTML = '');
+
+            // Cria os discos e os coloca na primeira torre
+            for (let i = numDiscs; i >= 1; i--) {
+                const disc = document.createElement('div');
+                disc.classList.add('disc', `disc-${i}`);
+                disc.dataset.size = i;
+                tower1.appendChild(disc);
+            }
+
+            // Adiciona os eventos de clique às torres
+            towers.forEach(tower => tower.addEventListener('click', handleTowerClick));
+        }
+
+        function handleTowerClick(event) {
+            const targetTower = event.currentTarget;
+            
+            if (!selectedDisc) {
+                // Seleciona um disco
+                const topDisc = targetTower.lastElementChild;
+                if (topDisc) {
+                    selectedDisc = topDisc;
+                    selectedDisc.classList.add('selected');
+                }
+            } else {
+                // Move o disco selecionado
+                const topDiscInTargetTower = targetTower.lastElementChild;
+                const topDiscSize = topDiscInTargetTower ? Number(topDiscInTargetTower.dataset.size) : Infinity;
+                const selectedDiscSize = Number(selectedDisc.dataset.size);
+
+                if (selectedDiscSize < topDiscSize) {
+                    targetTower.appendChild(selectedDisc);
+                    movesCount++;
+                    movesCountDisplay.textContent = movesCount;
+                    
+                    selectedDisc.classList.remove('selected');
+                    selectedDisc = null;
+                    checkWinCondition();
+                } else {
+                    messageDisplay.textContent = 'Movimento inválido! Um disco maior não pode ser colocado sobre um menor.';
+                    setTimeout(() => messageDisplay.textContent = '', 2000);
+                    selectedDisc.classList.remove('selected');
+                    selectedDisc = null;
+                }
+            }
+        }
+
+        function checkWinCondition() {
+            if (tower3.children.length === numDiscs) {
+                messageDisplay.textContent = `Parabéns! Você venceu em ${movesCount} movimentos!`;
+                towers.forEach(tower => tower.removeEventListener('click', handleTowerClick));
+            }
+        }
+
+        restartButton.addEventListener('click', initializeGame);
+
+        // Inicia o jogo no carregamento
+        initializeGame();
+    </script>
+</body>
+</html>

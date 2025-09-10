@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Labirinto</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: 'Arial', sans-serif;
+            color: #333;
+        }
+        canvas {
+            border: 4px solid #333;
+            background-color: #fff;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        h1 {
+            font-size: 2.5em;
+            color: #444;
+            text-shadow: 1px 1px 2px #aaa;
+        }
+        .message-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em;
+            display: none;
+            z-index: 100;
+        }
+        #restart-button {
+            padding: 12px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #fff;
+            background-color: #4CAF50;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px #2e7d32;
+        }
+        #restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px #2e7d32;
+        }
+        #restart-button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #2e7d32;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .control-row {
+            display: flex;
+            gap: 10px;
+        }
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            background-color: #007bff;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px #0056b3;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .control-btn:hover {
+            background-color: #0056b3;
+        }
+        .control-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Labirinto Simples</h1>
+        <canvas id="gameCanvas"></canvas>
+        <div class="controls">
+            <div class="control-row">
+                <button class="control-btn" id="up-btn">↑</button>
+            </div>
+            <div class="control-row">
+                <button class="control-btn" id="left-btn">←</button>
+                <button class="control-btn" id="down-btn">↓</button>
+                <button class="control-btn" id="right-btn">→</button>
+            </div>
+        </div>
+        <button id="restart-button" style="display: none;">Reiniciar Jogo</button>
+    </div>
+
+    <div id="message-box" class="message-box">
+        <p id="message-text"></p>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const restartButton = document.getElementById('restart-button');
+        const messageBox = document.getElementById('message-box');
+        const messageText = document.getElementById('message-text');
+
+        const TILE_SIZE = 40;
+        let MAP_WIDTH = 15;
+        let MAP_HEIGHT = 15;
+        let player = { x: 1, y: 1 };
+        let endPoint = { x: MAP_WIDTH - 2, y: MAP_HEIGHT - 2 };
+        let walls = [];
+        let isGameOver = false;
+
+        function resizeCanvas() {
+            canvas.width = MAP_WIDTH * TILE_SIZE;
+            canvas.height = MAP_HEIGHT * TILE_SIZE;
+        }
+
+        // --- Maze Generation Algorithm (Recursive Backtracking) ---
+        function generateMaze() {
+            walls = [];
+            let maze = Array(MAP_HEIGHT).fill(0).map(() => Array(MAP_WIDTH).fill(1)); // 1 = wall, 0 = path
+            let stack = [];
+            
+            function isValid(x, y) {
+                return x >= 0 && x < MAP_WIDTH && y >= 0 && y < MAP_HEIGHT;
+            }
+
+            function carvePath(x, y) {
+                maze[y][x] = 0;
+                let directions = [[0, 1], [0, -1], [1, 0], [-1, 0]];
+                directions.sort(() => Math.random() - 0.5);
+
+                for (let [dx, dy] of directions) {
+                    let nx = x + dx * 2;
+                    let ny = y + dy * 2;
+                    if (isValid(nx, ny) && maze[ny][nx] === 1) {
+                        maze[y + dy][x + dx] = 0;
+                        carvePath(nx, ny);
+                    }
+                }
+            }
+
+            carvePath(1, 1);
+
+            for (let y = 0; y < MAP_HEIGHT; y++) {
+                for (let x = 0; x < MAP_WIDTH; x++) {
+                    if (maze[y][x] === 1) {
+                        walls.push({ x: x, y: y });
+                    }
+                }
+            }
+
+            player = { x: 1, y: 1 };
+            endPoint = { x: MAP_WIDTH - 2, y: MAP_HEIGHT - 2 };
+            isGameOver = false;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw walls
+            ctx.fillStyle = "#333";
+            walls.forEach(wall => {
+                ctx.fillRect(wall.x * TILE_SIZE, wall.y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+            });
+
+            // Draw player
+            ctx.fillStyle = "#ff6347";
+            ctx.beginPath();
+            ctx.arc(player.x * TILE_SIZE + TILE_SIZE / 2, player.y * TILE_SIZE + TILE_SIZE / 2, TILE_SIZE / 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw end point
+            ctx.fillStyle = "#4CAF50";
+            ctx.fillRect(endPoint.x * TILE_SIZE, endPoint.y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        }
+
+        function checkCollision(x, y) {
+            return walls.some(wall => wall.x === x && wall.y === y);
+        }
+
+        function movePlayer(dx, dy) {
+            if (isGameOver) return;
+
+            const newX = player.x + dx;
+            const newY = player.y + dy;
+
+            if (newX >= 0 && newX < MAP_WIDTH && newY >= 0 && newY < MAP_HEIGHT && !checkCollision(newX, newY)) {
+                player.x = newX;
+                player.y = newY;
+                draw();
+
+                if (player.x === endPoint.x && player.y === endPoint.y) {
+                    isGameOver = true;
+                    showMessage("Parabéns! Você venceu!");
+                    restartButton.style.display = 'block';
+                }
+            }
+        }
+
+        function showMessage(text) {
+            messageText.innerText = text;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+
+        function restartGame() {
+            restartButton.style.display = 'none';
+            isGameOver = false;
+            generateMaze();
+            draw();
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (isGameOver) return;
+            switch(e.key) {
+                case 'ArrowUp':
+                    movePlayer(0, -1);
+                    break;
+                case 'ArrowDown':
+                    movePlayer(0, 1);
+                    break;
+                case 'ArrowLeft':
+                    movePlayer(-1, 0);
+                    break;
+                case 'ArrowRight':
+                    movePlayer(1, 0);
+                    break;
+            }
+        });
+
+        // Touch/Button controls
+        document.getElementById('up-btn').addEventListener('click', () => movePlayer(0, -1));
+        document.getElementById('down-btn').addEventListener('click', () => movePlayer(0, 1));
+        document.getElementById('left-btn').addEventListener('click', () => movePlayer(-1, 0));
+        document.getElementById('right-btn').addEventListener('click', () => movePlayer(1, 0));
+
+        restartButton.addEventListener('click', restartGame);
+
+        // Initial game setup
+        window.onload = function () {
+            resizeCanvas();
+            generateMaze();
+            draw();
+        }
+    </script>
+
+</body>
+</html>

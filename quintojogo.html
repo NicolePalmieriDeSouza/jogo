@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Estoura Balões</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            user-select: none; /* Impede a seleção de texto */
+        }
+
+        h1 {
+            color: #ff6347;
+            margin-bottom: 20px;
+        }
+
+        .game-area {
+            width: 80vw;
+            height: 70vh;
+            border: 2px solid #ccc;
+            background-color: #fff;
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .balloon {
+            width: 50px;
+            height: 60px;
+            background-color: #ff4500;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute;
+            bottom: -60px;
+            animation: rise 5s linear forwards;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .balloon:active {
+            transform: scale(0.9);
+        }
+
+        .balloon-red { background-color: #ff4500; }
+        .balloon-blue { background-color: #1e90ff; }
+        .balloon-green { background-color: #32cd32; }
+        .balloon-yellow { background-color: #ffd700; }
+
+        .score-board {
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .timer-board {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .game-over-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            color: #d9534f;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            display: none;
+            z-index: 10;
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .restart-button:hover {
+            background-color: #4cae4c;
+        }
+
+        @keyframes rise {
+            from { bottom: -60px; }
+            to { bottom: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <h1>Estoura Balões</h1>
+    <div class="timer-board">Tempo restante: <span id="timer">30</span></div>
+    <div class="score-board">Pontuação: <span id="score">0</span></div>
+    <div class="game-area" id="gameArea">
+        <div class="game-over-message" id="gameOverMessage">Fim de Jogo!</div>
+    </div>
+    <button class="restart-button" id="restartButton" style="display: none;">Reiniciar Jogo</button>
+
+    <script>
+        const gameArea = document.getElementById('gameArea');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const gameOverMessage = document.getElementById('gameOverMessage');
+        const restartButton = document.getElementById('restartButton');
+
+        let score = 0;
+        let timeRemaining = 30;
+        let timerId;
+        let balloonCreationInterval;
+        const balloonColors = ['red', 'blue', 'green', 'yellow'];
+
+        const colorPoints = {
+            'red': 10,
+            'blue': 20,
+            'green': 30,
+            'yellow': 50
+        };
+
+        function startGame() {
+            score = 0;
+            timeRemaining = 30;
+            scoreDisplay.textContent = score;
+            timerDisplay.textContent = timeRemaining;
+            gameOverMessage.style.display = 'none';
+            restartButton.style.display = 'none';
+            gameArea.querySelectorAll('.balloon').forEach(balloon => balloon.remove());
+
+            timerId = setInterval(updateTimer, 1000);
+            balloonCreationInterval = setInterval(createBalloon, 800);
+        }
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            const randomColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+            const randomX = Math.random() * (gameArea.clientWidth - 50);
+
+            balloon.classList.add('balloon', `balloon-${randomColor}`);
+            balloon.style.left = `${randomX}px`;
+            balloon.dataset.points = colorPoints[randomColor];
+
+            balloon.addEventListener('click', () => {
+                score += Number(balloon.dataset.points);
+                scoreDisplay.textContent = score;
+                balloon.remove();
+            });
+
+            balloon.addEventListener('animationend', () => {
+                balloon.remove();
+            });
+
+            gameArea.appendChild(balloon);
+        }
+
+        function updateTimer() {
+            timeRemaining--;
+            timerDisplay.textContent = timeRemaining;
+
+            if (timeRemaining <= 0) {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerId);
+            clearInterval(balloonCreationInterval);
+            gameOverMessage.style.display = 'block';
+            restartButton.style.display = 'block';
+            gameArea.style.cursor = 'default';
+            gameArea.querySelectorAll('.balloon').forEach(balloon => {
+                balloon.style.animation = 'none'; // Para a animação dos balões
+            });
+        }
+
+        restartButton.addEventListener('click', () => {
+            gameArea.style.cursor = 'crosshair';
+            startGame();
+        });
+
+        // Inicia o jogo quando a página carrega
+        startGame();
+    </script>
+</body>
+</html>

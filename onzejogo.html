@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da Serpente</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #333;
+            color: #ecf0f1;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .game-info {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        canvas {
+            background-color: #2c3e50;
+            border: 2px solid #fff;
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .restart-button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jogo da Serpente</h1>
+    <div class="game-info">Pontuação: <span id="score">0</span></div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <button class="restart-button" id="restartButton">Reiniciar Jogo</button>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const restartButton = document.getElementById('restartButton');
+
+        const gridSize = 20;
+        let score = 0;
+        let snake = [{ x: 10, y: 10 }];
+        let food = {};
+        let dx = 0;
+        let dy = 0;
+        let gameLoop;
+        let isGameOver = false;
+
+        function initializeGame() {
+            score = 0;
+            snake = [{ x: 10, y: 10 }];
+            dx = 0;
+            dy = 0;
+            scoreDisplay.textContent = score;
+            isGameOver = false;
+            generateFood();
+            
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(main, 100); // Roda a cada 100ms
+        }
+
+        function draw() {
+            // Limpa o canvas
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Desenha a serpente
+            ctx.fillStyle = '#4CAF50';
+            snake.forEach(segment => {
+                ctx.fillRect(segment.x * gridSize, segment.y * gridSize, gridSize, gridSize);
+            });
+
+            // Desenha a comida
+            ctx.fillStyle = '#e74c3c';
+            ctx.fillRect(food.x * gridSize, food.y * gridSize, gridSize, gridSize);
+        }
+
+        function main() {
+            if (isGameOver) return;
+            
+            update();
+            draw();
+        }
+
+        function update() {
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+            snake.unshift(head);
+
+            // Verifica colisão com a comida
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                scoreDisplay.textContent = score;
+                generateFood();
+            } else {
+                snake.pop(); // Remove a cauda para a serpente não crescer
+            }
+
+            checkCollision();
+        }
+
+        function checkCollision() {
+            const head = snake[0];
+
+            // Colisão com as paredes
+            if (head.x < 0 || head.x >= canvas.width / gridSize || head.y < 0 || head.y >= canvas.height / gridSize) {
+                endGame();
+            }
+
+            // Colisão com o próprio corpo
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    endGame();
+                }
+            }
+        }
+
+        function endGame() {
+            isGameOver = true;
+            clearInterval(gameLoop);
+            ctx.font = '30px Arial';
+            ctx.fillStyle = '#ecf0f1';
+            ctx.textAlign = 'center';
+            ctx.fillText('Fim de Jogo!', canvas.width / 2, canvas.height / 2);
+        }
+
+        function generateFood() {
+            food = {
+                x: Math.floor(Math.random() * (canvas.width / gridSize)),
+                y: Math.floor(Math.random() * (canvas.height / gridSize))
+            };
+        }
+
+        // Controle da serpente com as setas do teclado
+        document.addEventListener('keydown', e => {
+            const keyPressed = e.key;
+
+            if (keyPressed === 'ArrowUp' && dy === 0) { dx = 0; dy = -1; }
+            if (keyPressed === 'ArrowDown' && dy === 0) { dx = 0; dy = 1; }
+            if (keyPressed === 'ArrowLeft' && dx === 0) { dx = -1; dy = 0; }
+            if (keyPressed === 'ArrowRight' && dx === 0) { dx = 1; dy = 0; }
+        });
+
+        restartButton.addEventListener('click', initializeGame);
+
+        // Inicia o jogo no carregamento da página
+        initializeGame();
+    </script>
+</body>
+</html>

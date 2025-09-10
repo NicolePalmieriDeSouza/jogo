@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo da Memória de Cores</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #34495e;
+            color: #ecf0f1;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 150px 150px;
+            grid-template-rows: 150px 150px;
+            gap: 20px;
+            border-radius: 50%;
+            background-color: #2c3e50;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .color-pad {
+            width: 150px;
+            height: 150px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 5px solid #bdc3c7;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .color-pad.active {
+            opacity: 0.5;
+        }
+        
+        #green { background-color: #2ecc71; }
+        #red { background-color: #e74c3c; }
+        #yellow { background-color: #f1c40f; }
+        #blue { background-color: #3498db; }
+        
+        .score {
+            margin-top: 20px;
+            font-size: 1.5em;
+        }
+        
+        .message {
+            margin-top: 10px;
+            font-size: 1.2em;
+        }
+
+        .start-button {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: #2980b9;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .start-button:hover {
+            background-color: #2c5982;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jogo da Memória de Cores</h1>
+    <div class="score">Pontuação: <span id="score">0</span></div>
+    <div class="message" id="message">Clique em Iniciar para começar.</div>
+    
+    <div class="game-board">
+        <div class="color-pad" id="green"></div>
+        <div class="color-pad" id="red"></div>
+        <div class="color-pad" id="yellow"></div>
+        <div class="color-pad" id="blue"></div>
+    </div>
+    
+    <button class="start-button" id="startButton">Iniciar Jogo</button>
+    
+    <script>
+        const greenPad = document.getElementById('green');
+        const redPad = document.getElementById('red');
+        const yellowPad = document.getElementById('yellow');
+        const bluePad = document.getElementById('blue');
+        const pads = [greenPad, redPad, yellowPad, bluePad];
+        
+        const scoreDisplay = document.getElementById('score');
+        const messageDisplay = document.getElementById('message');
+        const startButton = document.getElementById('startButton');
+
+        let sequence = [];
+        let playerSequence = [];
+        let score = 0;
+        let isPlayerTurn = false;
+
+        // Sons para cada cor
+        const greenSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound1.mp3');
+        const redSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound2.mp3');
+        const yellowSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound3.mp3');
+        const blueSound = new Audio('https://s3.amazonaws.com/freecodecamp/simonSound4.mp3');
+        const sounds = {
+            'green': greenSound,
+            'red': redSound,
+            'yellow': yellowSound,
+            'blue': blueSound
+        };
+        
+        function startGame() {
+            score = 0;
+            sequence = [];
+            playerSequence = [];
+            isPlayerTurn = false;
+            scoreDisplay.textContent = score;
+            messageDisplay.textContent = 'Preste atenção na sequência!';
+            startButton.style.display = 'none';
+            setTimeout(nextRound, 1000);
+        }
+
+        function nextRound() {
+            isPlayerTurn = false;
+            playerSequence = [];
+            const randomPad = pads[Math.floor(Math.random() * pads.length)];
+            sequence.push(randomPad.id);
+            
+            playSequence(0);
+        }
+
+        function playSequence(index) {
+            if (index < sequence.length) {
+                const padId = sequence[index];
+                const pad = document.getElementById(padId);
+                
+                // Animação e som
+                pad.classList.add('active');
+                sounds[padId].play();
+                
+                setTimeout(() => {
+                    pad.classList.remove('active');
+                    setTimeout(() => playSequence(index + 1), 200);
+                }, 500);
+            } else {
+                isPlayerTurn = true;
+                messageDisplay.textContent = 'Agora é sua vez!';
+            }
+        }
+
+        function handlePadClick(event) {
+            if (!isPlayerTurn) return;
+            
+            const clickedPadId = event.target.id;
+            playerSequence.push(clickedPadId);
+            sounds[clickedPadId].play();
+            
+            checkPlayerInput();
+        }
+
+        function checkPlayerInput() {
+            const currentStep = playerSequence.length - 1;
+            
+            if (playerSequence[currentStep] !== sequence[currentStep]) {
+                endGame();
+                return;
+            }
+            
+            if (playerSequence.length === sequence.length) {
+                isPlayerTurn = false;
+                score++;
+                scoreDisplay.textContent = score;
+                messageDisplay.textContent = 'Correto! Próxima rodada...';
+                setTimeout(nextRound, 1000);
+            }
+        }
+        
+        function endGame() {
+            messageDisplay.textContent = `Fim de Jogo! Sua pontuação final foi: ${score}`;
+            isPlayerTurn = false;
+            startButton.style.display = 'block';
+            startButton.textContent = 'Reiniciar Jogo';
+        }
+
+        pads.forEach(pad => pad.addEventListener('click', handlePadClick));
+        startButton.addEventListener('click', startGame);
+
+    </script>
+</body>
+</html>

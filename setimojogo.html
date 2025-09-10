@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Estouro de Balões de Cores</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .game-info {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #target-color-name {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 80%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        .balloon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #ccc;
+            cursor: pointer;
+            border: 3px solid #333;
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .balloon:hover {
+            transform: scale(1.1);
+        }
+
+        .balloon-vermelho { background-color: red; }
+        .balloon-azul { background-color: blue; }
+        .balloon-verde { background-color: green; }
+        .balloon-amarelo { background-color: yellow; }
+        .balloon-roxo { background-color: purple; }
+        .balloon-laranja { background-color: orange; }
+
+        .game-over-message {
+            margin-top: 30px;
+            font-size: 2em;
+            color: #d9534f;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .restart-button:hover {
+            background-color: #4cae4c;
+        }
+    </style>
+</head>
+<body>
+    <h1>Estouro de Balões de Cores</h1>
+    <div class="game-info">
+        <p>Pontuação: <span id="score">0</span></p>
+        <p>Clique no balão <span id="target-color-name"></span></p>
+    </div>
+    
+    <div class="board" id="gameBoard"></div>
+    
+    <div class="game-over-message" id="gameOverMessage">Fim de Jogo!</div>
+    
+    <button class="restart-button" id="restartButton">Reiniciar Jogo</button>
+    
+    <script>
+        const gameBoard = document.getElementById('gameBoard');
+        const scoreDisplay = document.getElementById('score');
+        const targetColorNameDisplay = document.getElementById('target-color-name');
+        const gameOverMessage = document.getElementById('gameOverMessage');
+        const restartButton = document.getElementById('restartButton');
+
+        const colors = [
+            { name: 'vermelho', class: 'balloon-vermelho' },
+            { name: 'azul', class: 'balloon-azul' },
+            { name: 'verde', class: 'balloon-verde' },
+            { name: 'amarelo', class: 'balloon-amarelo' },
+            { name: 'roxo', class: 'balloon-roxo' },
+            { name: 'laranja', class: 'balloon-laranja' }
+        ];
+
+        let score = 0;
+        let targetColor;
+
+        function startGame() {
+            score = 0;
+            scoreDisplay.textContent = score;
+            gameOverMessage.style.display = 'none';
+            restartButton.style.display = 'none';
+            gameBoard.style.pointerEvents = 'auto'; // Reativa o clique no tabuleiro
+            
+            setupBoard();
+        }
+
+        function setupBoard() {
+            gameBoard.innerHTML = ''; // Limpa o tabuleiro
+            
+            // Embaralha as cores
+            const shuffledColors = [...colors].sort(() => Math.random() - 0.5);
+            
+            // Escolhe a cor alvo para a rodada
+            targetColor = shuffledColors[Math.floor(Math.random() * shuffledColors.length)];
+            targetColorNameDisplay.textContent = targetColor.name.toUpperCase();
+            
+            // Cria os balões no tabuleiro
+            shuffledColors.forEach(color => {
+                const balloon = document.createElement('div');
+                balloon.classList.add('balloon', color.class);
+                balloon.dataset.colorName = color.name;
+                balloon.addEventListener('click', handleBalloonClick);
+                gameBoard.appendChild(balloon);
+            });
+        }
+        
+        function handleBalloonClick(event) {
+            const clickedColor = event.target.dataset.colorName;
+            
+            if (clickedColor === targetColor.name) {
+                score++;
+                scoreDisplay.textContent = score;
+                // Move para a próxima rodada
+                setupBoard();
+            } else {
+                endGame();
+            }
+        }
+        
+        function endGame() {
+            gameOverMessage.style.display = 'block';
+            restartButton.style.display = 'block';
+            gameBoard.style.pointerEvents = 'none'; // Desativa o clique no tabuleiro
+        }
+
+        restartButton.addEventListener('click', startGame);
+
+        // Inicia o jogo quando a página carrega
+        startGame();
+    </script>
+</body>
+</html>

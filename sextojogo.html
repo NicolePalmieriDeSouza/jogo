@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Teste de Digitação Rápida</title>
+    <style>
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #333;
+            color: #eee;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .word-display {
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            height: 1.5em; /* Garante que a área de exibição da palavra não se mova */
+            transition: color 0.3s;
+        }
+
+        .user-input {
+            width: 100%;
+            padding: 10px;
+            font-size: 1.2em;
+            border: 2px solid #555;
+            background-color: #222;
+            color: #eee;
+            border-radius: 5px;
+            text-align: center;
+            outline: none;
+            caret-color: #4CAF50;
+        }
+
+        .user-input:focus {
+            border-color: #4CAF50;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+
+        .correct { color: #4CAF50; }
+        .incorrect { color: #FF6347; }
+        .remaining { color: #FFA500; }
+
+        .game-over-message {
+            margin-top: 20px;
+            font-size: 2em;
+            color: #d9534f;
+            display: none;
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .restart-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Teste de Digitação Rápida</h1>
+        <div class="word-display" id="wordDisplay">Clique em 'Iniciar' para começar</div>
+        <input type="text" class="user-input" id="userInput" placeholder="Comece a digitar aqui..." disabled>
+        <div class="stats">
+            <div>Pontuação: <span id="score">0</span></div>
+            <div>Tempo: <span id="time">60s</span></div>
+        </div>
+        <div class="game-over-message" id="gameOverMessage">Fim de Jogo!</div>
+        <button class="restart-button" id="startButton">Iniciar Jogo</button>
+    </div>
+
+    <script>
+        const words = [
+            'programacao', 'desenvolvimento', 'computador', 'javascript', 'interface',
+            'algoritmo', 'tecnologia', 'internet', 'navegador', 'servidor',
+            'linguagem', 'software', 'hardware', 'celular', 'aplicacao',
+            'rede', 'seguranca', 'banco', 'dados', 'inteligencia'
+        ];
+
+        const wordDisplay = document.getElementById('wordDisplay');
+        const userInput = document.getElementById('userInput');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const startButton = document.getElementById('startButton');
+        const gameOverMessage = document.getElementById('gameOverMessage');
+
+        let score = 0;
+        let timeRemaining = 60;
+        let timerId;
+        let currentWordIndex = -1;
+
+        function startGame() {
+            score = 0;
+            timeRemaining = 60;
+            currentWordIndex = -1;
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = `${timeRemaining}s`;
+            gameOverMessage.style.display = 'none';
+            userInput.value = '';
+            userInput.disabled = false;
+            userInput.focus();
+            startButton.style.display = 'none';
+
+            timerId = setInterval(updateTime, 1000);
+            showNextWord();
+        }
+
+        function showNextWord() {
+            currentWordIndex = Math.floor(Math.random() * words.length);
+            wordDisplay.textContent = words[currentWordIndex];
+            userInput.value = '';
+        }
+
+        userInput.addEventListener('input', () => {
+            const typedWord = userInput.value;
+            const currentWord = wordDisplay.textContent;
+
+            if (typedWord === currentWord) {
+                score++;
+                scoreDisplay.textContent = score;
+                showNextWord();
+            }
+        });
+
+        function updateTime() {
+            timeRemaining--;
+            timeDisplay.textContent = `${timeRemaining}s`;
+
+            if (timeRemaining <= 0) {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            clearInterval(timerId);
+            userInput.disabled = true;
+            gameOverMessage.style.display = 'block';
+            wordDisplay.textContent = '';
+            startButton.textContent = 'Reiniciar Jogo';
+            startButton.style.display = 'block';
+        }
+
+        startButton.addEventListener('click', startGame);
+    </script>
+</body>
+</html>

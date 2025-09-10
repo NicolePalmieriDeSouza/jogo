@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Apanhe a Bola</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #f1c40f;
+            margin-bottom: 20px;
+        }
+
+        .game-area {
+            width: 800px;
+            height: 500px;
+            border: 2px solid #fff;
+            background-color: #34495e;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .ball {
+            position: absolute;
+            background-color: #e74c3c;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .ball:active {
+            transform: scale(0.8);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin-top: 20px;
+            font-size: 1.5em;
+        }
+
+        .game-info span {
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.5em;
+            color: #ecf0f1;
+            display: none;
+        }
+
+        .restart-button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 1em;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .restart-button:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+    <h1>Apanhe a Bola</h1>
+    <div class="game-info">
+        <div>Pontuação: <span id="score">0</span></div>
+        <div>Erros: <span id="misses">0</span></div>
+    </div>
+    
+    <div class="game-area" id="gameArea">
+        <div class="ball" id="ball"></div>
+    </div>
+    
+    <p class="message" id="message">Clique em 'Iniciar' para começar.</p>
+    <button class="restart-button" id="startButton">Iniciar Jogo</button>
+
+    <script>
+        const gameArea = document.getElementById('gameArea');
+        const ball = document.getElementById('ball');
+        const scoreDisplay = document.getElementById('score');
+        const missesDisplay = document.getElementById('misses');
+        const messageDisplay = document.getElementById('message');
+        const startButton = document.getElementById('startButton');
+
+        let score = 0;
+        let misses = 0;
+        let ballSize = 50;
+        let ballSpeed = 1000;
+        let ballTimeout;
+
+        function startGame() {
+            score = 0;
+            misses = 0;
+            ballSize = 50;
+            ballSpeed = 1000;
+            scoreDisplay.textContent = score;
+            missesDisplay.textContent = misses;
+            messageDisplay.style.display = 'none';
+            startButton.style.display = 'none';
+            
+            ball.style.display = 'block';
+            moveBall();
+        }
+
+        function moveBall() {
+            const maxX = gameArea.clientWidth - ballSize;
+            const maxY = gameArea.clientHeight - ballSize;
+            
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            ball.style.width = `${ballSize}px`;
+            ball.style.height = `${ballSize}px`;
+            ball.style.left = `${randomX}px`;
+            ball.style.top = `${randomY}px`;
+            
+            // Define o tempo para a próxima movimentação
+            ballTimeout = setTimeout(() => {
+                misses++;
+                missesDisplay.textContent = misses;
+                if (misses >= 5) {
+                    endGame();
+                } else {
+                    moveBall();
+                }
+            }, ballSpeed);
+        }
+
+        ball.addEventListener('click', (event) => {
+            event.stopPropagation(); // Evita que o clique no balão conte como um clique na área de jogo
+            clearTimeout(ballTimeout); // Cancela o temporizador atual
+
+            score++;
+            scoreDisplay.textContent = score;
+            
+            // Aumenta a dificuldade
+            ballSize = Math.max(20, ballSize - 3);
+            ballSpeed = Math.max(300, ballSpeed - 50);
+
+            moveBall();
+        });
+
+        gameArea.addEventListener('click', (event) => {
+            // Se o clique for na área de jogo e não na bola
+            if (event.target.id === 'gameArea') {
+                endGame();
+            }
+        });
+        
+        function endGame() {
+            clearTimeout(ballTimeout);
+            messageDisplay.textContent = `Fim de Jogo! Pontuação final: ${score}`;
+            messageDisplay.style.display = 'block';
+            startButton.textContent = 'Reiniciar Jogo';
+            startButton.style.display = 'block';
+            ball.style.display = 'none';
+        }
+
+        startButton.addEventListener('click', startGame);
+
+    </script>
+</body>
+</html>
